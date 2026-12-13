@@ -1,74 +1,11 @@
-/* Button-to-state and packet logic, no hardware access: also built on the PC by test_logic.c */
+/* Button logic, no hardware access: also built on the PC by test_logic.c */
 #ifndef LOGIC_H_
 #define LOGIC_H_
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "../common/commands.h"
 
-#define PKT_LEN   9
-#define M_MIN     2 /* patterns 1-6 of the manual; 0 and 1 (SenseMotion) are dropped */
-#define M_MAX     7
-#define S_MIN     5
-#define S_MAX     16
-#define CMD_STATE 0x00
-#define CMD_STOP  0x5A
-
-enum event { EV_NONE, EV_PLUS, EV_MINUS, EV_MOD, EV_STOP };
-enum send { SEND_NONE, SEND_STATE, SEND_STOP };
-
-struct state {
-	bool on;
-	uint8_t m, s;
-};
-
-/* Update the state, return what to transmit. A press at a limit sends the state again. */
-static inline enum send handle_event(struct state *st, enum event ev)
-{
-	if (ev == EV_STOP) { /* also when off: a remote that has reset can still stop the device */
-		st->on = false;
-		return SEND_STOP;
-	}
-	if (!st->on) {
-		if (ev != EV_PLUS) {
-			return SEND_NONE;
-		}
-		st->on = true;
-		st->m = M_MIN;
-		st->s = S_MIN;
-		return SEND_STATE;
-	}
-	switch (ev) {
-	case EV_PLUS:
-		st->s += st->s < S_MAX;
-		return SEND_STATE;
-	case EV_MINUS:
-		st->s -= st->s > S_MIN;
-		return SEND_STATE;
-	case EV_MOD:
-		st->m = st->m < M_MAX ? st->m + 1 : M_MIN;
-		return SEND_STATE;
-	default:
-		return SEND_NONE;
-	}
-}
-
-static inline void build_packet(uint8_t p[PKT_LEN], const struct state *st, enum send what)
-{
-	bool stop = what == SEND_STOP;
-	uint8_t level = stop ? 0 : st->s * 8;
-
-	p[0] = 0x01; /* device address */
-	p[1] = stop ? CMD_STOP : CMD_STATE;
-	p[2] = 0xA5;
-	p[3] = level;
-	p[4] = level;
-	p[5] = 0;
-	p[6] = 0;
-	p[7] = stop ? 0 : st->m;
-	p[8] = stop ? 0 : st->s;
-}
-
-/* Button debounce and hold detection, called once per tick */
 #define BTN_PLUS  0x08 /* P1.3 */
 #define BTN_MINUS 0x10 /* P1.4 */
 #define BTN_MOD   0x20 /* P1.5 */
@@ -76,34 +13,64 @@ static inline void build_packet(uint8_t p[PKT_LEN], const struct state *st, enum
 
 struct buttons {
 	uint8_t last, stable;
-	uint16_t held; /* ticks since - was pressed */
+	uint8_t combo; /* all buttons seen since the last time none was pressed */
+	uint16_t held; /* ticks since the last change, for the long presses */
 };
 
-static inline enum event poll_buttons(struct buttons *b, uint8_t raw, uint16_t hold_ticks)
+/* Debounce and decode, called once per tick. Acts when all buttons are released, to tell a
+ * combination from single presses. The long presses, - alone or + and -, act while holding. */
+static inline enum action poll_buttons(struct buttons *b, uint8_t raw, uint16_t hold_ticks)
 {
 	uint8_t old = b->stable;
-	uint8_t pressed, released;
+	uint8_t combo;
 
 	if (raw == b->last) { /* same on two ticks */
 		b->stable = raw;
 	}
 	b->last = raw;
-	pressed = b->stable & ~old;
-	released = old & ~b->stable;
 
-	if (pressed & BTN_MINUS) {
-		b->held = 0;
+	if (b->stable) {
+		b->combo |= b->stable;
+		if (b->stable != old) {
+			b->held = 0;
+		}
+		if (b->combo != b->stable ||
+		    (b->stable != BTN_MINUS && b->stable != (BTN_PLUS | BTN_MINUS))) {
+			return ACT_NONE;
+		}
+		if (++b->held < hold_ticks) {
+			return ACT_NONE;
+		}
+		b->combo = BTN_ALL; /* no other action until all buttons are released */
+		return b->stable == BTN_MINUS ? ACT_POWER_OFF : ACT_RADIO_OFF;
 	}
-	if ((b->stable & BTN_MINUS) && b->held < hold_ticks && ++b->held == hold_ticks) {
-		return EV_STOP;
+
+	combo = b->combo;
+	b->combo = 0;
+	switch (combo) {
+	case BTN_PLUS:
+		return ACT_PLUS;
+	case BTN_MINUS:
+		return ACT_MINUS;
+	case BTN_MOD:
+		return ACT_NEXT;
+	case BTN_MOD | BTN_MINUS:
+		return ACT_PREV;
+	default: /* nothing, or a combination without meaning */
+		return ACT_NONE;
 	}
-	if ((released & BTN_MINUS) && b->held < hold_ticks) {
-		return EV_MINUS;
+}
+
+/* Turn the remote off and on, return what to send. While off, only + is seen: it turns the
+ * remote on and is not sent. */
+static inline enum action handle_power(bool *off, enum action a)
+{
+	if (*off) {
+		*off = a != ACT_PLUS;
+		return ACT_NONE;
 	}
-	if (pressed & BTN_PLUS) {
-		return EV_PLUS;
-	}
-	return pressed & BTN_MOD ? EV_MOD : EV_NONE;
+	*off = a == ACT_POWER_OFF;
+	return *off ? ACT_NONE : a;
 }
 
 #endif

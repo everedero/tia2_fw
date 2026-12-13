@@ -3494,7 +3494,7 @@
 	)
 	(text "J1 plug: 3.5 mm outside, 1.35 mm inside, barrel 12 mm\n9 mm equivalent: Same Sky PP3-002D (fit not tested)."
 		(exclude_from_sim no)
-		(at 162.56 119.38 0)
+		(at 162.56 114.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3502,6 +3502,12 @@
 			(justify left top)
 		)
 		(uuid "e334c8f2-090b-5ee1-82f5-e739324efe71")
+	)
+	(junction
+		(at 201.93 127)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9569a5da-a1c3-4156-9688-bda088213322")
 	)
 	(junction
 		(at 213.36 137.16)
@@ -3613,6 +3619,16 @@
 	)
 	(wire
 		(pts
+			(xy 201.93 127) (xy 217.17 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "242c8685-daef-4521-82b0-9aee7f82228e")
+	)
+	(wire
+		(pts
 			(xy 86.36 80.01) (xy 86.36 82.55)
 		)
 		(stroke
@@ -3663,7 +3679,7 @@
 	)
 	(wire
 		(pts
-			(xy 186.69 127) (xy 217.17 127)
+			(xy 186.69 127) (xy 201.93 127)
 		)
 		(stroke
 			(width 0)
@@ -3833,6 +3849,16 @@
 	)
 	(wire
 		(pts
+			(xy 48.26 149.86) (xy 48.26 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7fbb9958-03a0-4c57-b2f7-5c914c3b3e55")
+	)
+	(wire
+		(pts
 			(xy 186.69 132.08) (xy 189.23 132.08)
 		)
 		(stroke
@@ -3850,6 +3876,16 @@
 			(type default)
 		)
 		(uuid "92089b7b-736d-514d-9ce0-60f818c4c339")
+	)
+	(wire
+		(pts
+			(xy 52.07 149.86) (xy 48.26 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "98cab633-bfac-42a8-b9e7-a71cd31e6e7e")
 	)
 	(wire
 		(pts
@@ -3923,6 +3959,16 @@
 	)
 	(wire
 		(pts
+			(xy 34.29 152.4) (xy 52.07 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e1f4f24a-6cba-4d80-aaa9-5f0a3dfa639c")
+	)
+	(wire
+		(pts
 			(xy 129.54 68.58) (xy 132.08 68.58)
 		)
 		(stroke
@@ -3950,6 +3996,16 @@
 			(type default)
 		)
 		(uuid "f40a9caa-7763-4b0a-adb1-f858695f6988")
+	)
+	(wire
+		(pts
+			(xy 201.93 124.46) (xy 201.93 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f7778759-7cf9-4aed-ab85-c3151051a314")
 	)
 	(label "SBWTDIO"
 		(at 45.72 49.53 180)
@@ -4060,16 +4116,6 @@
 			(justify left bottom)
 		)
 		(uuid "933e56ae-ed5d-5275-ab7e-fb7bad64b271")
-	)
-	(label "CHG_IN"
-		(at 214.63 127 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "9c5c37d2-bd11-5d7f-bce7-83af6f57482d")
 	)
 	(label "SCLK"
 		(at 182.88 53.34 180)
@@ -4417,6 +4463,83 @@
 	)
 	(symbol
 		(lib_id "power:VCC")
+		(at 25.4 44.45 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "25455a37-2a9a-4540-b229-f667b7504b2a")
+		(property "Reference" "#PWR021"
+			(at 25.4 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VBAT"
+			(at 25.4 40.894 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 25.4 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 25.4 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VCC\""
+			(at 25.4 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2d68e97e-cb70-4c66-a642-865ce80fb0af")
+		)
+		(instances
+			(project "tia2"
+				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
+					(reference "#PWR021")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
 		(at 251.46 127 0)
 		(unit 1)
 		(body_style 1)
@@ -4698,6 +4821,83 @@
 		)
 	)
 	(symbol
+		(lib_id "power:VCC")
+		(at 201.93 124.46 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "37c60412-8537-4133-92a5-7015f3cbcb1e")
+		(property "Reference" "#PWR019"
+			(at 201.93 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VBAT"
+			(at 201.93 120.904 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 201.93 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 201.93 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VCC\""
+			(at 201.93 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "95b13703-ef3e-4cf1-b4fb-85634bae2062")
+		)
+		(instances
+			(project "tia2"
+				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
+					(reference "#PWR019")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 171.45 71.12 0)
 		(unit 1)
@@ -4846,6 +5046,83 @@
 			(project "tia2"
 				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
 					(reference "#PWR13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 48.26 156.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5ed32e19-02f8-45cf-902b-1c3c3e72608f")
+		(property "Reference" "#PWR08"
+			(at 48.26 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 48.26 160.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 48.26 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 48.26 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 48.26 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d2155fac-4fad-4e52-8cce-cc1325642e55")
+		)
+		(instances
+			(project "tia2"
+				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
+					(reference "#PWR08")
 					(unit 1)
 				)
 			)
@@ -5191,83 +5468,6 @@
 			(project "tia2"
 				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
 					(reference "R1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 25.4 44.45 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "80a6f1d6-9b90-501d-97de-dcf4bdf1f87f")
-		(property "Reference" "#PWR10"
-			(at 25.4 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 25.4 40.894 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 25.4 44.45 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 25.4 44.45 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 25.4 44.45 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "dd8d3ebf-39a9-58a3-a5ea-8368885060cd")
-		)
-		(instances
-			(project "tia2"
-				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
-					(reference "#PWR10")
 					(unit 1)
 				)
 			)
@@ -6579,6 +6779,83 @@
 			(project "tia2"
 				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
 					(reference "TP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 34.29 152.4 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e9d9701d-9659-4e15-8981-275ed7a02e05")
+		(property "Reference" "#PWR020"
+			(at 34.29 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VBAT"
+			(at 34.29 148.844 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 34.29 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 34.29 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VCC\""
+			(at 34.29 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "141f32c0-2780-486a-95f6-0a2695191a79")
+		)
+		(instances
+			(project "tia2"
+				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
+					(reference "#PWR020")
 					(unit 1)
 				)
 			)

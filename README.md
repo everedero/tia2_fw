@@ -4,8 +4,14 @@ Replacement MSP430 firmware for the tia2 and its remote control.
 
 | Folder       | Board      | Status                                           |
 |--------------|------------|--------------------------------------------------|
-| `remote_fw/` |  remote    | runs on the remote, not yet tried with the tia2  |
-| `tia2_fw/`   | tia2       | not written yet                                  |
+| `remote_fw/` | remote     | tested with a tia2                               |
+| `tia2_fw/`   | tia2       | tested on a tia2 on bench supply, not on battery |
+| `common/`    | both       | CC2500 driver and packet format                  |
+| `test_remote/` | nRF52DK + CC2500 module | Zephyr app that tests `tia2_fw` over the radio |
+
+The two firmwares only work with each other: their commands are not the original ones. **Replace
+both the tia2 and the remote, or neither.** The wanted behaviour is in
+[NEW_BEHAVIOUR.md](NEW_BEHAVIOUR.md).
 
 Both boards have an 8 KB MSP430G2xx (device ID 0x2452) and are flashed over Spy-Bi-Wire, a
 two-wire debug port.
@@ -88,6 +94,17 @@ make          # builds fw.elf, fw.hex and fw.bin
 
 `fw.bin` covers the whole main flash (0xE000-0xFFFF), so it is always 8192 bytes.
 
+`tia2_fw/` builds the same way, with options:
+
+| Option             | Use                                                                  |
+|--------------------|----------------------------------------------------------------------|
+| `make`             | the tia2                                                             |
+| `make BOARD=remote`| runs on the remote's board, to test without a tia2 (**+** is the button) |
+| `make ECHO=1`      | test build: transmits its state, shown by `test_remote`              |
+
+**`fw.bin` is for the board of the last build.** `make` prints which one. The two boards are wired
+differently: never flash one's image on the other.
+
 ## Wire the target
 
 | Target pad | Signal        | Nucleo-H745ZI-Q |
@@ -99,6 +116,10 @@ make          # builds fw.elf, fw.hex and fw.bin
 
 **Never power the board from two sources.** Take out the remote's batteries. On the tia2,
 disconnect the battery and unplug the charger. Wire with the probe unplugged from USB.
+
+On the tia2, this is enough to flash, but **the LED and the motor run from VBAT**: they stay dead on
+3V3 alone. To test them on the bench, also wire the Nucleo's 5V to VBAT, **with the battery
+disconnected**, and remove D3 and D2 once flashed.
 
 For other probe boards, see the msp430\_flash README.
 
@@ -175,13 +196,59 @@ mspdebug rf2500 "prog main.hex"
 **Never use `erase all`.** It can also erase the info memory, which holds the factory clock
 calibration.
 
+## Using the tia2
+
+| Button             | Action                                                          |
+|--------------------|-----------------------------------------------------------------|
+| off, hold 1 s      | turn on: the radio listens, the motor is stopped                |
+| short press        | next pattern (6 in total), starts the motor                     |
+| double press       | increase the strength, starts the motor                         |
+| hold 0.6 s         | decrease the strength, down to the lowest level                 |
+| triple press       | radio off until the next turn-on                                |
+| hold 3 s           | turn off (the strength goes down one step on the way)           |
+
+Patterns, in order: continuous, very slow up/down (7 s), slow up/down (3.5 s), fast up/down (1.7 s),
+slow on/off, fast on/off. The times are for one cycle at full strength. At the lowest strength, up/down
+feels continuous.
+
+| LED                | Meaning                                                         |
+|--------------------|-----------------------------------------------------------------|
+| slow blink (2 s)   | on, radio listening                                             |
+| 5 fast blinks      | radio turned off                                                |
+| steady             | on with the radio off, or fully charged when off                |
+| 1 s blink          | off, charging                                                   |
+| continuous fast blink | battery below about 2.7 V                                    |
+
+It turns off after 1 h with the motor stopped.
+
+## Test tia2_fw over the radio
+
+`test_remote` plays the remote, on an nRF52DK with a CC2500 module (`boards/` has the wiring).
+Flash the board with an `ECHO=1` build, turn it on, then in the nRF52DK's shell:
+
+```
+tia send next|prev|plus|minus|radio_off
+tia watch       toggles the display of the board's state, on by default
+tia test        automatic test, ends with PASS or FAIL
+```
+
+It also shows each command sent by `remote_fw`, and how many packets of the burst it received.
+
 ## Using the remote
 
-| Button          | Action                                                   |
-|-----------------|----------------------------------------------------------|
-| **+**           | turn on at the lowest strength, then increase it         |
-| **-**           | decrease the strength                                    |
-| **MOD**         | next pattern (6 in total)                                |
-| hold **-** 3 s  | stop and turn off; also sends the stop when already off  |
+| Buttons                  | Action                                              |
+|--------------------------|-----------------------------------------------------|
+| **+**                    | increase the strength, starts the motor             |
+| **-**                    | decrease the strength, down to the lowest level     |
+| **MOD**                  | next pattern (6 in total), starts the motor         |
+| **MOD** and **-**        | previous pattern                                    |
+| hold **+** and **-** 1 s | the tia2 stops listening until its next turn-on     |
+| hold **-** 1 s           | turn the remote off, the tia2 goes on               |
+| off, **+**               | turn the remote on, sends nothing                   |
 
-The LED blinks while the remote transmits. It does not confirm that the tia2 received anything.
+Short presses act when the buttons are released, long ones while holding. The remote can't turn the
+tia2 on or off, or stop its motor: use the button of the tia2.
+
+The LED blinks once when the remote transmits, which does not confirm that the tia2 received
+anything. It blinks 3 times when the remote turns on or off. If it lights for 1 s, the radio does
+not answer.
