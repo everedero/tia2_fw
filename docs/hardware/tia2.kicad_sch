@@ -3504,16 +3504,16 @@
 		(uuid "e334c8f2-090b-5ee1-82f5-e739324efe71")
 	)
 	(junction
-		(at 201.93 127)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "9569a5da-a1c3-4156-9688-bda088213322")
-	)
-	(junction
 		(at 213.36 137.16)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "d38000e8-d150-4291-8429-241d15994745")
+	)
+	(junction
+		(at 261.62 129.54)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "deb3203a-d2d1-4d2b-aecc-94e195bdc10d")
 	)
 	(no_connect
 		(at 226.06 53.34)
@@ -3619,7 +3619,7 @@
 	)
 	(wire
 		(pts
-			(xy 201.93 127) (xy 217.17 127)
+			(xy 186.69 127) (xy 217.17 127)
 		)
 		(stroke
 			(width 0)
@@ -3676,16 +3676,6 @@
 			(type default)
 		)
 		(uuid "402b540d-2862-5aaf-b05e-0d270721fa13")
-	)
-	(wire
-		(pts
-			(xy 186.69 127) (xy 201.93 127)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "40b8fbcd-e570-5f00-86c2-ecd6c213c4a0")
 	)
 	(wire
 		(pts
@@ -3889,6 +3879,16 @@
 	)
 	(wire
 		(pts
+			(xy 261.62 127) (xy 261.62 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9ccea70f-93b3-4139-b04c-20b4a863f598")
+	)
+	(wire
+		(pts
 			(xy 25.4 66.04) (xy 48.26 66.04)
 		)
 		(stroke
@@ -3996,16 +3996,6 @@
 			(type default)
 		)
 		(uuid "f40a9caa-7763-4b0a-adb1-f858695f6988")
-	)
-	(wire
-		(pts
-			(xy 201.93 124.46) (xy 201.93 127)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f7778759-7cf9-4aed-ab85-c3151051a314")
 	)
 	(label "SBWTDIO"
 		(at 45.72 49.53 180)
@@ -4821,83 +4811,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 201.93 124.46 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "37c60412-8537-4133-92a5-7015f3cbcb1e")
-		(property "Reference" "#PWR019"
-			(at 201.93 128.27 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VBAT"
-			(at 201.93 120.904 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 201.93 124.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 201.93 124.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 201.93 124.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "95b13703-ef3e-4cf1-b4fb-85634bae2062")
-		)
-		(instances
-			(project "tia2"
-				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
-					(reference "#PWR019")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 171.45 71.12 0)
 		(unit 1)
@@ -5231,6 +5144,83 @@
 			(project "tia2"
 				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
 					(reference "Y1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 261.62 127 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6000b423-7dbc-4e84-92dc-f6ddf5ccff2c")
+		(property "Reference" "#PWR019"
+			(at 261.62 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VBAT"
+			(at 261.62 123.444 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 261.62 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 261.62 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VCC\""
+			(at 261.62 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "54400b2a-c8ed-4b03-abfa-2629c9a5e387")
+		)
+		(instances
+			(project "tia2"
+				(path "/1ff4305c-bef6-5c31-a23c-3211e6e22ff1"
+					(reference "#PWR019")
 					(unit 1)
 				)
 			)
