@@ -12,6 +12,11 @@ two-wire debug port.
 
 **Back up the original firmware before writing anything.** It can't be recovered after an erase.
 
+## Documentation
+
+* [Radio protocol](docs/spi_cc2500_protocol.md): packets, modes, timing, CC2500 settings
+* Schematics draft in [docs/hardware/](docs/hardware/))
+
 ## Installation
 
 The package names are for Debian and Ubuntu.

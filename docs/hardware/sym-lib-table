@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "tia")(type "KiCad")(uri "${KIPRJMOD}/tia.kicad_sym")(options "")(descr "Parts of the tia2 boards missing from the stock libraries"))
+)
