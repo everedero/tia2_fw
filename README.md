@@ -5,7 +5,13 @@ Replacement MSP430 firmware for the tia2 and its remote control.
 | Folder       | Board      | Status                                           |
 |--------------|------------|--------------------------------------------------|
 | `remote_fw/` |  remote    | runs on the remote, not yet tried with the tia2  |
-| `tia2_fw/`   | tia2       | not written yet                                  |
+| `tia2_fw/`   | tia2       | tested on the remote's board, not yet on a tia2  |
+| `common/`    | both       | CC2500 driver shared by the two firmwares        |
+| `test_remote/` | nRF52DK + CC2500 module | Zephyr app that tests `tia2_fw` over the radio |
+
+`tia2_fw` has its own short commands. **The original remote and the current `remote_fw` can't
+control it yet**, and it can't follow them. The wanted behaviour is in
+[NEW_BEHAVIOUR.md](NEW_BEHAVIOUR.md).
 
 Both boards have an 8 KB MSP430G2xx (device ID 0x2452) and are flashed over Spy-Bi-Wire, a
 two-wire debug port.
@@ -87,6 +93,17 @@ make          # builds fw.elf, fw.hex and fw.bin
 ```
 
 `fw.bin` covers the whole main flash (0xE000-0xFFFF), so it is always 8192 bytes.
+
+`tia2_fw/` builds the same way, with options:
+
+| Option             | Use                                                                  |
+|--------------------|----------------------------------------------------------------------|
+| `make`             | the tia2                                                             |
+| `make BOARD=remote`| runs on the remote's board, to test without a tia2 (**+** is the button) |
+| `make ECHO=1`      | test build: transmits its state, shown by `test_remote`              |
+
+**`fw.bin` is for the board of the last build.** `make` prints which one. The two boards are wired
+differently: never flash one's image on the other.
 
 ## Wire the target
 
@@ -174,6 +191,38 @@ mspdebug rf2500 "prog main.hex"
 
 **Never use `erase all`.** It can also erase the info memory, which holds the factory clock
 calibration.
+
+## Using the tia2
+
+| Button             | Action                                                          |
+|--------------------|-----------------------------------------------------------------|
+| off, hold 1 s      | turn on: the radio listens, the motor is stopped                |
+| short press        | next pattern (5 in total), starts the motor                     |
+| double press       | increase the strength, starts the motor                         |
+| hold 0.6 s         | decrease the strength, down to the lowest level                 |
+| triple press       | radio off until the next turn-on                                |
+| hold 3 s           | turn off (the strength goes down one step on the way)           |
+
+| LED                | Meaning                                                         |
+|--------------------|-----------------------------------------------------------------|
+| slow blink (2 s)   | on, radio listening                                             |
+| 5 fast blinks      | radio turned off                                                |
+| steady             | on with the radio off, or fully charged when off                |
+| 1 s blink          | off, charging                                                   |
+| continuous fast blink | battery below about 2.7 V                                    |
+
+It turns off after 1 h with the motor stopped.
+
+## Test tia2_fw over the radio
+
+`test_remote` plays the remote, on an nRF52DK with a CC2500 module (`boards/` has the wiring).
+Flash the board with an `ECHO=1` build, turn it on, then in the nRF52DK's shell:
+
+```
+tia send next|prev|plus|minus|radio_off
+tia watch       toggles the display of the board's state, on by default
+tia test        automatic test, ends with PASS or FAIL
+```
 
 ## Using the remote
 

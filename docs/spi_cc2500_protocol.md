@@ -296,6 +296,32 @@ A bare CC2500 module at PATABLE `C6` is enough at bench distance [M]; the remote
 Checked with a sniffer on 2026-12-13: modes, strength limits, stop burst, no bad CRC inside the
 bursts [M]. Not done yet: a test with the device, and the sleep current.
 
+## Commands of our tia2 firmware
+
+`tia2_fw` plays the patterns itself, so the remote only sends button presses. Same radio settings
+and packet length as above, but not compatible with the original devices:
+
+`01 cmd A5 00 00 00 00 00 seq`
+
+| `cmd` | Action                        |
+|-------|-------------------------------|
+| `10`  | next pattern                  |
+| `11`  | previous pattern              |
+| `12`  | strength + (starts the motor) |
+| `13`  | strength -                    |
+| `14`  | stop listening to the radio   |
+
+Other values are ignored, including those of the original protocol.
+
+* One press is a burst of identical packets, one every 8 ms for about 300 ms. `seq` changes at each
+  press, and the tia2 acts once per `seq`. It forgets `seq` after 0.5 s without packets, so a
+  remote may restart its counter.
+* The tia2 scans channels 3, 4 and 5, about 25 ms each: the crystals of the boards are too far
+  apart to rely on one channel. Send on channel 4.
+* Nothing is sent back. Only the test builds (`ECHO=1`) transmit, about every 65 ms:
+  `01 E0 A5 level pattern strength flags seq count`, with `level` from 0 to 128, `flags` bit 0 =
+  listening, bit 1 = low battery, and `count` the number of actions done.
+
 ## Corrections to earlier notes
 
 | Earlier note | What the firmware shows |

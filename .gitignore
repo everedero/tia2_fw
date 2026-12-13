@@ -2,3 +2,4 @@ fw.elf
 fw.hex
 fw.bin
 test_logic
+.defs

@@ -7,7 +7,7 @@ fw.bin: fw.elf
 	objcopy -I ihex -O binary --gap-fill 0xFF fw.hex $@
 	@test $$(stat -c %s $@) -eq 8192 || { echo "$@ is not 8192 bytes"; rm $@; exit 1; }
 
-fw.elf: main.c logic.h Makefile
+fw.elf: main.c logic.h ../common/cc2500.h Makefile
 	$(CROSS)gcc -mmcu=msp430g2452 -Os -Wall -Wextra -I$(INC) -L$(INC) main.c -o $@
 	$(CROSS)size $@
 
