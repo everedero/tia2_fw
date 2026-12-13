@@ -4,9 +4,6 @@ The Tia 2 remote drives the device over a one-way 2.4 GHz link. Both ends use an
 TI CC2500; the remote adds a CC2591 range extender. According to the datasheet, the remote also
 works with the Oden 2 and Lyla 2.
 
-Schematics: [device](hardware/tia2.svg), [remote](hardware/tia2_remote.svg)
-(KiCad sources in [hardware/](hardware/)).
-
 Where each fact comes from:
 
 * **[M]** measured: SPI trace, radio sniffer or bench test
