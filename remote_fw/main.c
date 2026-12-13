@@ -1,6 +1,6 @@
 /*
- * Tia2 remote firmware (MSP430G2452 + CC2500 + CC2591): transmits only when a button changes
- * the state, as a burst of identical packets, and sleeps in between.
+ * Tia2 remote firmware (MSP430G2452 + CC2500 + CC2591): sends one command per button press,
+ * as a burst of identical packets, and sleeps in between. The tia2 plays the patterns.
  */
 #include <msp430.h>
 #include "logic.h"
@@ -8,9 +8,9 @@
 /* Calibration knobs */
 #define CHANNEL      4
 #define TICK_MS      8    /* one packet per tick */
-#define BURST_MS     1500 /* must outlast a full channel scan of the device: tune on it */
-#define STOP_MS      3000
-#define HOLD_MS      3000 /* hold - to stop */
+#define BURST_MS     300  /* 4 channel scans of the tia2 */
+#define HOLD_MS      1000 /* long press: - turns off, + and - turn the radio of the tia2 off */
+#define POWER_MS     768  /* 3 blinks of 256 ms when the remote turns on or off */
 #define ERROR_MS     1000 /* LED steady: the radio does not answer */
 
 #define TICKS(ms)    ((ms) / TICK_MS)
@@ -79,11 +79,13 @@ __attribute__((interrupt(PORT1_VECTOR))) void port1_isr(void)
 
 int main(void)
 {
-	struct state st = {0};
 	struct buttons btn = {0};
 	uint8_t pkt[PKT_LEN];
+	uint8_t seq = 0;
 	uint16_t left = 0;  /* packets left in the burst */
 	uint16_t error = 0; /* ticks left with the error LED on */
+	uint16_t blink = 0; /* ticks left in the blinks of a power change */
+	bool off = false;   /* ignores the buttons, except + */
 	uint8_t awake = AWAKE_TICKS;
 
 	hw_init();
@@ -92,13 +94,19 @@ int main(void)
 
 	for (;;) {
 		uint8_t raw = ~P1IN & BTN_ALL;
-		enum send what = handle_event(&st, poll_buttons(&btn, raw, TICKS(HOLD_MS)));
+		enum action act = poll_buttons(&btn, raw, TICKS(HOLD_MS));
+		bool was_off = off;
 
-		if (what != SEND_NONE) {
-			build_packet(pkt, &st, what);
+		act = handle_power(&off, act);
+		if (off != was_off) {
+			blink = TICKS(POWER_MS);
+		}
+		if (act != ACT_NONE) {
+			build_command(pkt, act, ++seq);
 			if (left || radio_on()) {
-				left = what == SEND_STOP ? TICKS(STOP_MS) : TICKS(BURST_MS);
+				left = TICKS(BURST_MS);
 				error = 0;
+				blink = 0;
 			} else {
 				radio_off();
 				error = TICKS(ERROR_MS);
@@ -112,15 +120,17 @@ int main(void)
 			}
 		} else if (error) {
 			error--;
+		} else if (blink) {
+			blink--;
 		}
 
-		if (error || (left & 0x10)) {
+		if (error || ((left | blink) & 0x10)) {
 			P2OUT &= ~LED;
 		} else {
 			P2OUT |= LED;
 		}
 
-		if (raw || left || error) {
+		if (raw || left || error || blink) {
 			awake = AWAKE_TICKS;
 		} else if (--awake == 0) {
 			sleep();

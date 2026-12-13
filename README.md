@@ -4,13 +4,13 @@ Replacement MSP430 firmware for the tia2 and its remote control.
 
 | Folder       | Board      | Status                                           |
 |--------------|------------|--------------------------------------------------|
-| `remote_fw/` |  remote    | runs on the remote, not yet tried with the tia2  |
+| `remote_fw/` | remote     | commands tested over the radio, not yet with a tia2 |
 | `tia2_fw/`   | tia2       | tested on the remote's board, not yet on a tia2  |
-| `common/`    | both       | CC2500 driver shared by the two firmwares        |
+| `common/`    | both       | CC2500 driver and packet format                  |
 | `test_remote/` | nRF52DK + CC2500 module | Zephyr app that tests `tia2_fw` over the radio |
 
-`tia2_fw` has its own short commands. **The original remote and the current `remote_fw` can't
-control it yet**, and it can't follow them. The wanted behaviour is in
+The two firmwares only work with each other: their commands are not the original ones. **Replace
+both the tia2 and the remote, or neither.** The wanted behaviour is in
 [NEW_BEHAVIOUR.md](NEW_BEHAVIOUR.md).
 
 Both boards have an 8 KB MSP430G2xx (device ID 0x2452) and are flashed over Spy-Bi-Wire, a
@@ -224,13 +224,23 @@ tia watch       toggles the display of the board's state, on by default
 tia test        automatic test, ends with PASS or FAIL
 ```
 
+It also shows each command sent by `remote_fw`, and how many packets of the burst it received.
+
 ## Using the remote
 
-| Button          | Action                                                   |
-|-----------------|----------------------------------------------------------|
-| **+**           | turn on at the lowest strength, then increase it         |
-| **-**           | decrease the strength                                    |
-| **MOD**         | next pattern (6 in total)                                |
-| hold **-** 3 s  | stop and turn off; also sends the stop when already off  |
+| Buttons                  | Action                                              |
+|--------------------------|-----------------------------------------------------|
+| **+**                    | increase the strength, starts the motor             |
+| **-**                    | decrease the strength, down to the lowest level     |
+| **MOD**                  | next pattern (5 in total), starts the motor         |
+| **MOD** and **-**        | previous pattern                                    |
+| hold **+** and **-** 1 s | the tia2 stops listening until its next turn-on     |
+| hold **-** 1 s           | turn the remote off, the tia2 goes on               |
+| off, **+**               | turn the remote on, sends nothing                   |
 
-The LED blinks while the remote transmits. It does not confirm that the tia2 received anything.
+Short presses act when the buttons are released, long ones while holding. The remote can't turn the
+tia2 on or off, or stop its motor: use the button of the tia2.
+
+The LED blinks once when the remote transmits, which does not confirm that the tia2 received
+anything. It blinks 3 times when the remote turns on or off. If it lights for 1 s, the radio does
+not answer.

@@ -282,23 +282,10 @@ There are no test points on it: solder wires to the MCU pads (see the schematics
 
 A bare CC2500 module at PATABLE `C6` is enough at bench distance [M]; the remote uses `FF`.
 
-## Our remote firmware
+## Commands of our firmwares
 
-[`remote_fw/`](../remote_fw/) sends the same packets, with these differences:
-
-* fixed channel 4;
-* modes 2 to 7 only, S from 5 to 16, level = 8·S;
-* it transmits only after a button press: one long packet every 8 ms for 1.5 s, then silence;
-* a stop burst lasts 3 s.
-
-**Between bursts it relies on the device running the pattern by itself**, see [Link loss](#link-loss).
-
-Checked with a sniffer on 2026-12-13: modes, strength limits, stop burst, no bad CRC inside the
-bursts [M]. Not done yet: a test with the device, and the sleep current.
-
-## Commands of our tia2 firmware
-
-`tia2_fw` plays the patterns itself, so the remote only sends button presses. Same radio settings
+[`tia2_fw/`](../tia2_fw/) plays the patterns itself, so
+[`remote_fw/`](../remote_fw/) only sends button presses. Same radio settings
 and packet length as above, but not compatible with the original devices:
 
 `01 cmd A5 00 00 00 00 00 seq`
@@ -316,6 +303,7 @@ Other values are ignored, including those of the original protocol.
 * One press is a burst of identical packets, one every 8 ms for about 300 ms. `seq` changes at each
   press, and the tia2 acts once per `seq`. It forgets `seq` after 0.5 s without packets, so a
   remote may restart its counter.
+* Between presses the remote turns its radio off and sleeps.
 * The tia2 scans channels 3, 4 and 5, about 25 ms each: the crystals of the boards are too far
   apart to rely on one channel. Send on channel 4.
 * Nothing is sent back. Only the test builds (`ECHO=1`) transmit, about every 65 ms:

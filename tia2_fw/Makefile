@@ -20,7 +20,7 @@ fw.bin: fw.elf
 	@test $$(stat -c %s $@) -eq 8192 || { echo "$@ is not 8192 bytes"; rm $@; exit 1; }
 	@echo "built for: $(DEFS)"
 
-fw.elf: main.c logic.h ../common/cc2500.h Makefile .defs
+fw.elf: main.c logic.h ../common/cc2500.h ../common/commands.h Makefile .defs
 	$(CROSS)gcc -mmcu=msp430g2452 -Os -Wall -Wextra $(DEFS) -I$(INC) -L$(INC) main.c -o $@
 	$(CROSS)size $@
 
@@ -28,7 +28,7 @@ fw.elf: main.c logic.h ../common/cc2500.h Makefile .defs
 .defs: FORCE
 	@echo '$(DEFS)' | cmp -s - $@ || echo '$(DEFS)' > $@
 
-test: test_logic.c logic.h
+test: test_logic.c logic.h ../common/commands.h
 	gcc -Wall -Wextra test_logic.c -o test_logic && ./test_logic
 
 clean:

@@ -18,6 +18,7 @@ New firmware requirements:
   * MODE changes the mode (increment)
   * MODE and "-" simultaneously change mode, but decrement.
   * "+" and "-" long press simultaneously send a package to tell the device to stop listening to radio
+  * Long press on "-" turns off the remote.
 
 From the previous implementation
 * drop all accelerometer stuff

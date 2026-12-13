@@ -4,6 +4,7 @@
  *
  * Test remote for ../tia2_fw (nRF52DK + CC2500 module): sends the radio commands, and shows
  * the status transmitted by the ECHO=1 builds. "tia test" checks all commands by itself.
+ * It also shows the commands sent by ../remote_fw, filtered like in the tia2.
  */
 
 #include <string.h>
@@ -56,6 +57,9 @@ static K_MUTEX_DEFINE(radio_lock);
 K_MSGQ_DEFINE(echoes, sizeof(struct echo), 16, 1);
 static bool watching = true;
 static uint8_t seq;
+static struct rx rx;
+static uint32_t burst;
+static int64_t last_command;
 
 static int xfer(uint8_t *buf, size_t len)
 {
@@ -293,6 +297,29 @@ static void show(const struct echo *e)
 	heard = k_uptime_get();
 }
 
+/* Commands of the remote: one line per press, then the size of the burst */
+static void show_command(const uint8_t *p)
+{
+	static const char *const names[] = {"next", "prev", "plus", "minus", "radio_off"};
+	enum action a = parse_command(&rx, p);
+
+	if (a != ACT_NONE) {
+		LOG_INF("remote: %s, seq %u", names[a - ACT_NEXT], p[8]);
+		burst = 0;
+	}
+	burst++;
+	last_command = k_uptime_get();
+}
+
+static void command_timeout(void)
+{
+	if (burst && k_uptime_get() - last_command > SEQ_FORGET * 8192 / 1000) {
+		LOG_INF("remote: %u packets received", burst);
+		burst = 0;
+		rx.age = 0;
+	}
+}
+
 static void poll_radio(void)
 {
 	uint8_t b[1 + PKT_LEN] = {FIFO | READ | BURST};
@@ -300,7 +327,9 @@ static void poll_radio(void)
 	if (is_idle() && is_idle()) { /* packet complete, CRC checked */
 		if (rd(RXBYTES | BURST) == PKT_LEN) {
 			xfer(b, sizeof(b));
-			if (b[2] == CMD_ECHO && b[3] == 0xA5) {
+			if (b[2] >= ACT_NEXT && b[2] <= ACT_RADIO_OFF && b[3] == 0xA5) {
+				show_command(&b[1]);
+			} else if (b[2] == CMD_ECHO && b[3] == 0xA5) {
 				struct echo e = {b[4], b[5], b[6], b[7], b[8], b[9]};
 
 				if (k_msgq_put(&echoes, &e, K_NO_WAIT)) {
@@ -340,6 +369,7 @@ int main(void)
 	for (;;) {
 		k_mutex_lock(&radio_lock, K_FOREVER);
 		poll_radio();
+		command_timeout();
 		k_mutex_unlock(&radio_lock);
 		k_msleep(1);
 	}

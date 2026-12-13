@@ -5,6 +5,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "../common/commands.h"
 
 #define TICKS(ms) ((uint32_t)(ms) * 1000 / 8192) /* one tick = 8.192 ms */
 
@@ -17,18 +18,6 @@
 #define M_MAX   5 /* steady, slow pulse, fast pulse, sawtooth, triangle */
 #define S_MIN   5
 #define S_MAX   16
-#define PKT_LEN 9
-
-/* Values above ACT_NONE, up to ACT_RADIO_OFF, are also the command byte on air */
-enum action {
-	ACT_NONE = 0,
-	ACT_NEXT = 0x10,
-	ACT_PREV,
-	ACT_PLUS,
-	ACT_MINUS,
-	ACT_RADIO_OFF,
-	ACT_POWER_OFF, /* local button only */
-};
 
 /* --- State --- */
 
@@ -172,18 +161,7 @@ static inline uint8_t pattern_tick(struct pattern *p, const struct state *st)
 	}
 }
 
-/* --- Radio packets: 01 cmd A5 00 00 00 00 00 seq --- */
-
-static inline void build_command(uint8_t p[PKT_LEN], enum action a, uint8_t seq)
-{
-	for (uint8_t i = 0; i < PKT_LEN; i++) {
-		p[i] = 0;
-	}
-	p[0] = 0x01; /* device address */
-	p[1] = a;
-	p[2] = 0xA5;
-	p[8] = seq; /* one value per button press */
-}
+/* --- Radio packets, see commands.h --- */
 
 struct rx {
 	uint8_t seq;
