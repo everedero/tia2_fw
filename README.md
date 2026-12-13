@@ -1,0 +1,178 @@
+# tia2 firmware
+
+Replacement MSP430 firmware for the tia2 and its remote control.
+
+| Folder       | Board      | Status                                           |
+|--------------|------------|--------------------------------------------------|
+| `remote_fw/` | the remote | runs on the remote, not yet tried with the tia2  |
+| `tia2_fw/`   | the tia2   | not written yet                                  |
+
+Both boards have an 8 KB MSP430G2xx (device ID 0x2452) and are flashed over Spy-Bi-Wire, a
+two-wire debug port.
+
+**Back up the original firmware before writing anything.** It can't be recovered after an erase.
+
+## Install (Linux)
+
+The package names are for Debian and Ubuntu.
+
+### 1. MSP430 compiler
+
+TI's GCC comes as two archives: the compiler, and the headers with the linker scripts.
+
+```bash
+sudo apt install build-essential curl unzip bzip2
+mkdir -p ~/Documents/tools && cd ~/Documents/tools
+B=https://dr-download.ti.com/software-development/ide-configuration-compiler-or-debugger/MD-LlCjWuAbzH/9.3.1.2
+curl -fLO $B/msp430-gcc-9.3.1.11_linux64.tar.bz2
+curl -fLO $B/msp430-gcc-support-files-1.212.zip
+tar xf msp430-gcc-9.3.1.11_linux64.tar.bz2
+unzip -q msp430-gcc-support-files-1.212.zip
+./msp430-gcc-9.3.1.11_linux64/bin/msp430-elf-gcc --version
+```
+
+If the links are dead, get both files from
+[TI's MSP430-GCC page](https://www.ti.com/tool/MSP430-GCC-OPENSOURCE).
+
+To install somewhere other than `~/Documents/tools`, pass the folder to make: `make TOOLS=/opt/ti`.
+
+### 2. Flasher
+
+You need one of these. Only the first has been used with this firmware.
+
+| Flasher | Hardware | Notes |
+|---------|----------|-------|
+| [msp430_dump](https://github.com/everedero/msp430_dump) | a Zephyr board with two free 3.3 V GPIOs, e.g. a Nucleo-H745ZI-Q | our own tool, used below |
+| [mspdebug](https://github.com/dlbeer/mspdebug) | a TI LaunchPad (its debugger half), MSP-FET or Olimex probe | `sudo apt install mspdebug` |
+| [MSPFETSim](https://github.com/toasterllc/MSPFETSim) | an FTDI FT232H, FT2232H or FT4232H | simulates a TI eZ-FET for mspdebug; its author lists the MSP430G2452 as tested |
+| [Replicator430](https://github.com/ddcc/Replicator430) | your own microcontroller board | TI's reference code, to port yourself |
+
+#### msp430_dump
+
+It is a Zephyr application. Install the
+[Zephyr dependencies](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)
+first (Python 3.12 or later), then OpenOCD, which flashes the Nucleo:
+
+```bash
+sudo apt install openocd
+sudo usermod -aG dialout $USER     # serial port access, log in again afterwards
+
+python3 -m venv ~/probe_ws/.venv
+source ~/probe_ws/.venv/bin/activate
+pip install west
+cd ~/probe_ws
+west init -m https://github.com/everedero/msp430_dump --mr flash-erase-write .
+west update
+west packages pip --install
+west sdk install --gnu-toolchains arm-zephyr-eabi
+```
+
+The `flash-erase-write` branch is required: `main` can only read.
+
+## Build
+
+```bash
+cd remote_fw
+make test     # checks the button and packet logic on the PC
+make          # builds fw.elf, fw.hex and fw.bin
+```
+
+`fw.bin` covers the whole main flash (0xE000-0xFFFF), so it is always 8192 bytes.
+
+## Wire the target
+
+| Target pad | Signal        | Nucleo-H745ZI-Q |
+|------------|---------------|-----------------|
+| TEST       | SBWTCK        | D3              |
+| TDIO       | RST / SBWTDIO | D2              |
+| VCC        | 3.3 V         | 3V3             |
+| GND        | ground        | GND             |
+
+**Never power the board from two sources.** Take out the remote's batteries. On the tia2,
+disconnect the battery and unplug the charger. Wire with the probe unplugged from USB.
+
+For other probe boards, see the msp430_dump README.
+
+## Flash with msp430_dump
+
+Run these from `~/probe_ws`, with the venv active. The probe acts once, 12 s after each reset, so
+start the capture right after `west flash`. If you miss it, start the capture, then press the
+probe's reset button.
+
+### 1. Back up the original firmware
+
+```bash
+west build -p -b nucleo_h745zi_q/stm32h745xx/m7 msp430_dump
+west flash -r openocd
+(stty 115200 raw -echo; timeout 60 cat) < /dev/ttyACM0 > capture.txt
+grep '^:' capture.txt | tr -d '\r' > backup.hex
+objcopy -I ihex -O binary --only-section=.sec2 backup.hex backup.bin
+stat -c %s backup.bin              # must be 8192
+```
+
+Reset the probe, capture again, and check that both dumps are identical. Keep them safe.
+
+### 2. Find the chip's identifier
+
+The flasher only writes if the word at 0x10C0 matches the one you give it. It differs between
+chips, so this prevents writing to the wrong board.
+
+```bash
+grep '^:1010C0' backup.hex         # :1010C0003C8E... means 0x8E3C (low byte first)
+```
+
+### 3. Write the firmware
+
+Use the absolute path of `fw.bin` and your own identifier:
+
+```bash
+west build -p -b nucleo_h745zi_q/stm32h745xx/m7 msp430_dump -- \
+  -DCONFIG_SBW_FLASH_IMAGE=\"/abs/path/remote_fw/fw.bin\" -DCONFIG_SBW_EXPECT_TLV=0x8E3C
+west flash -r openocd
+(stty 115200 raw -echo; timeout 60 cat) < /dev/ttyACM0
+```
+
+The log must end with `PASS`. After a `FAIL`, check the wiring and reset the probe to try again: a
+failed write does not lock the chip.
+
+### 4. Make the probe read-only again
+
+Otherwise the probe goes on trying to write each time it resets:
+
+```bash
+west build -p -b nucleo_h745zi_q/stm32h745xx/m7 msp430_dump
+west flash -r openocd
+```
+
+### Restore the original firmware
+
+Repeat steps 3 and 4 with `backup.bin` instead of `fw.bin`.
+
+## Flash with mspdebug
+
+Not tested with this firmware. `rf2500` is the driver for the original LaunchPad (MSP-EXP430G2).
+Use `tilib` for an MSP-FET or a newer LaunchPad (it needs TI's `libmsp430.so`), and see
+`mspdebug --help` for the others.
+
+```bash
+# Back up first
+mspdebug rf2500 "hexout 0x1000 0x100 info.hex" "hexout 0xe000 0x2000 main.hex"
+# Write, then check
+mspdebug rf2500 "prog remote_fw/fw.hex" "verify remote_fw/fw.hex"
+# Restore the original firmware
+mspdebug rf2500 "prog main.hex"
+```
+
+**Never use `erase all`.** It can also erase the info memory, which holds the factory clock
+calibration.
+
+## Using the remote
+
+| Button          | Action                                                   |
+|-----------------|----------------------------------------------------------|
+| **+**           | turn on at the lowest strength, then increase it         |
+| **-**           | decrease the strength                                    |
+| **MOD**         | next pattern (6 in total)                                |
+| hold **-** 3 s  | stop and turn off; also sends the stop when already off  |
+
+The LED blinks while the remote transmits. It does not confirm that the tia2 received anything.

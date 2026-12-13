@@ -1,7 +1,6 @@
 /*
- * Tiani remote firmware (MSP430G2452 + CC2500 + CC2591): transmits only when a button changes
+ * Tia2 remote firmware (MSP430G2452 + CC2500 + CC2591): transmits only when a button changes
  * the state, as a burst of identical packets, and sleeps in between.
- * Pinout: ../pinout_tia2_remote.md, protocol: driver_nrf24l01/spi_cc2500_protocol.md
  */
 #include <msp430.h>
 #include "logic.h"
