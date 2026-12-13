@@ -78,8 +78,29 @@ static void test_state(void)
 	assert(st.m == M_MAX);
 }
 
+/* Ticks from one top to the next, at full strength */
+static int cycle(uint8_t m)
+{
+	struct state st = {m, S_MAX};
+	struct pattern p = {0};
+	int n = 0;
+
+	for (int edge = 0, last = 0; edge < 2;) {
+		int l = pattern_tick(&p, &st);
+
+		edge += l == S_MAX && last != S_MAX;
+		last = l;
+		n += edge == 1;
+	}
+	return n;
+}
+
 static void test_patterns(void)
 {
+	assert(cycle(2) > (int)TICKS(6500) && cycle(2) < (int)TICKS(7500));
+	assert(cycle(2) > cycle(3) && cycle(3) > cycle(4));
+	assert(cycle(4) > cycle(5) && cycle(5) > cycle(6));
+
 	for (uint8_t s = S_MIN; s <= S_MAX; s++) {
 		struct pattern p = {0};
 
@@ -96,12 +117,12 @@ static void test_patterns(void)
 				hi = l > hi ? l : hi;
 			}
 			assert(hi == (m ? s : 0));
-			assert(lo == (m == 1 ? s : m >= 4 ? S_MIN : 0));
+			assert(lo == (m == 1 ? s : m && m < M_ONOFF ? S_MIN : 0));
 		}
 	}
 
-	/* decreasing while the triangle is at the top takes effect at once */
-	struct state st = {5, S_MAX};
+	/* decreasing while up/down is at the top takes effect at once */
+	struct state st = {2, S_MAX};
 	struct pattern p = {0};
 
 	while (pattern_tick(&p, &st) < S_MAX) {

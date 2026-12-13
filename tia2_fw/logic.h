@@ -15,7 +15,8 @@
 #define OFF_HOLD  TICKS(3000) /* turn off */
 #define SEQ_FORGET TICKS(500) /* longer than the gaps inside a burst */
 
-#define M_MAX   5 /* steady, slow pulse, fast pulse, sawtooth, triangle */
+#define M_MAX   6 /* continuous, up/down: very slow, slow, fast, on/off: slow, fast */
+#define M_ONOFF 5 /* first on/off mode */
 #define S_MIN   5
 #define S_MAX   16
 
@@ -103,35 +104,28 @@ static inline enum action poll_button(struct button *b, bool raw)
 	return ACT_NONE;
 }
 
-/* --- Patterns, with the timings of the original device firmware --- */
+/* --- Patterns. Modes 3, 5 and 6 have the timings of the original device firmware. --- */
 
 struct pattern {
 	uint8_t m; /* pattern being played */
-	uint8_t t, level, hold;
-	bool flag; /* pulses: motor on, triangle: going down */
+	uint8_t t, level;
+	bool flag; /* on/off: motor on, up/down: going down */
 };
 
 /* Call once per tick, returns the motor strength: 0 or S_MIN to S_MAX */
 static inline uint8_t pattern_tick(struct pattern *p, const struct state *st)
 {
 	static const uint8_t period[M_MAX + 1] = {
-		1, 1, TICKS(414), TICKS(212), TICKS(111), TICKS(162),
+		1, 1, TICKS(324), TICKS(162), TICKS(81), TICKS(414), TICKS(212),
 	};
 
 	if (p->m != st->m) {
-		*p = (struct pattern){.m = st->m, .level = S_MIN, .flag = st->m == 2 || st->m == 3};
+		*p = (struct pattern){.m = st->m, .level = S_MIN, .flag = st->m >= M_ONOFF};
 	} else if (++p->t >= period[p->m]) {
 		p->t = 0;
-		if (p->m == 2 || p->m == 3) {
+		if (p->m >= M_ONOFF) {
 			p->flag = !p->flag;
-		} else if (p->m == 4) {
-			if (p->level < st->s) {
-				p->level++;
-			} else if (++p->hold >= 5) {
-				p->hold = 0;
-				p->level = S_MIN;
-			}
-		} else if (p->m == 5) {
+		} else if (p->m >= 2) {
 			if (p->level >= st->s) {
 				p->flag = true;
 			} else if (p->level <= S_MIN) {
@@ -148,17 +142,16 @@ static inline uint8_t pattern_tick(struct pattern *p, const struct state *st)
 		p->level = st->s;
 	}
 
-	switch (p->m) {
-	case 0:
+	if (p->m == 0) {
 		return 0;
-	case 1:
-		return st->s;
-	case 2:
-	case 3:
-		return p->flag ? st->s : 0;
-	default:
-		return p->level;
 	}
+	if (p->m == 1) {
+		return st->s;
+	}
+	if (p->m >= M_ONOFF) {
+		return p->flag ? st->s : 0;
+	}
+	return p->level;
 }
 
 /* --- Radio packets, see commands.h --- */

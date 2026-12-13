@@ -4,8 +4,8 @@ Replacement MSP430 firmware for the tia2 and its remote control.
 
 | Folder       | Board      | Status                                           |
 |--------------|------------|--------------------------------------------------|
-| `remote_fw/` | remote     | commands tested over the radio, not yet with a tia2 |
-| `tia2_fw/`   | tia2       | tested on the remote's board, not yet on a tia2  |
+| `remote_fw/` | remote     | tested with a tia2                               |
+| `tia2_fw/`   | tia2       | tested on a tia2 on bench supply, not on battery |
 | `common/`    | both       | CC2500 driver and packet format                  |
 | `test_remote/` | nRF52DK + CC2500 module | Zephyr app that tests `tia2_fw` over the radio |
 
@@ -117,6 +117,10 @@ differently: never flash one's image on the other.
 **Never power the board from two sources.** Take out the remote's batteries. On the tia2,
 disconnect the battery and unplug the charger. Wire with the probe unplugged from USB.
 
+On the tia2, this is enough to flash, but **the LED and the motor run from VBAT**: they stay dead on
+3V3 alone. To test them on the bench, also wire the Nucleo's 5V to VBAT, **with the battery
+disconnected**, and remove D3 and D2 once flashed.
+
 For other probe boards, see the msp430\_flash README.
 
 ## Flash with msp430\_flash
@@ -197,11 +201,15 @@ calibration.
 | Button             | Action                                                          |
 |--------------------|-----------------------------------------------------------------|
 | off, hold 1 s      | turn on: the radio listens, the motor is stopped                |
-| short press        | next pattern (5 in total), starts the motor                     |
+| short press        | next pattern (6 in total), starts the motor                     |
 | double press       | increase the strength, starts the motor                         |
 | hold 0.6 s         | decrease the strength, down to the lowest level                 |
 | triple press       | radio off until the next turn-on                                |
 | hold 3 s           | turn off (the strength goes down one step on the way)           |
+
+Patterns, in order: continuous, very slow up/down (7 s), slow up/down (3.5 s), fast up/down (1.7 s),
+slow on/off, fast on/off. The times are for one cycle at full strength. At the lowest strength, up/down
+feels continuous.
 
 | LED                | Meaning                                                         |
 |--------------------|-----------------------------------------------------------------|
@@ -232,7 +240,7 @@ It also shows each command sent by `remote_fw`, and how many packets of the burs
 |--------------------------|-----------------------------------------------------|
 | **+**                    | increase the strength, starts the motor             |
 | **-**                    | decrease the strength, down to the lowest level     |
-| **MOD**                  | next pattern (5 in total), starts the motor         |
+| **MOD**                  | next pattern (6 in total), starts the motor         |
 | **MOD** and **-**        | previous pattern                                    |
 | hold **+** and **-** 1 s | the tia2 stops listening until its next turn-on     |
 | hold **-** 1 s           | turn the remote off, the tia2 goes on               |

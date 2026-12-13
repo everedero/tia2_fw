@@ -177,7 +177,7 @@ static int step(const struct shell *sh, struct state *st, uint8_t cmd, uint8_t *
 
 static int check_levels(const struct shell *sh, const struct state *st)
 {
-	int64_t end = k_uptime_get() + 8000;
+	int64_t end = k_uptime_get() + 9000; /* longest cycle: 7 s */
 	uint8_t lo = 255, hi = 0;
 	struct echo e;
 
@@ -191,7 +191,7 @@ static int check_levels(const struct shell *sh, const struct state *st)
 		hi = MAX(hi, e.level);
 	}
 	shell_print(sh, "mode %u: level %u to %u", st->m, lo, hi);
-	if (hi != st->s * 8 || lo != (st->m == 1 ? st->s * 8 : st->m >= 4 ? S_MIN * 8 : 0)) {
+	if (hi != st->s * 8 || lo != (st->m == 1 ? st->s * 8 : st->m < M_ONOFF ? S_MIN * 8 : 0)) {
 		return -EIO;
 	}
 	return 0;
