@@ -1,24 +1,26 @@
-# tia2 firmware
+# Tia2 firmware
 
 Replacement MSP430 firmware for the tia2 and its remote control.
 
 | Folder       | Board      | Status                                           |
 |--------------|------------|--------------------------------------------------|
-| `remote_fw/` | the remote | runs on the remote, not yet tried with the tia2  |
-| `tia2_fw/`   | the tia2   | not written yet                                  |
+| `remote_fw/` |  remote    | runs on the remote, not yet tried with the tia2  |
+| `tia2_fw/`   | tia2       | not written yet                                  |
 
 Both boards have an 8 KB MSP430G2xx (device ID 0x2452) and are flashed over Spy-Bi-Wire, a
 two-wire debug port.
 
 **Back up the original firmware before writing anything.** It can't be recovered after an erase.
 
-## Install (Linux)
+## Installation
 
 The package names are for Debian and Ubuntu.
 
 ### 1. MSP430 compiler
 
 TI's GCC comes as two archives: the compiler, and the headers with the linker scripts.
+
+Download and install the MSP430 from TI website:
 
 ```bash
 sudo apt install build-essential curl unzip bzip2
@@ -42,16 +44,20 @@ You need one of these. Only the first has been used with this firmware.
 
 | Flasher | Hardware | Notes |
 |---------|----------|-------|
-| [msp430_dump](https://github.com/everedero/msp430_dump) | a Zephyr board with two free 3.3 V GPIOs, e.g. a Nucleo-H745ZI-Q | our own tool, used below |
+| [msp430\_flash](https://github.com/everedero/msp430\_flash) | a Zephyr board with two free 3.3 V GPIOs, e.g. a Nucleo-H745ZI-Q | our own tool, used below |
 | [mspdebug](https://github.com/dlbeer/mspdebug) | a TI LaunchPad (its debugger half), MSP-FET or Olimex probe | `sudo apt install mspdebug` |
 | [MSPFETSim](https://github.com/toasterllc/MSPFETSim) | an FTDI FT232H, FT2232H or FT4232H | simulates a TI eZ-FET for mspdebug; its author lists the MSP430G2452 as tested |
 | [Replicator430](https://github.com/ddcc/Replicator430) | your own microcontroller board | TI's reference code, to port yourself |
 
-#### msp430_dump
+#### msp430\_dump
 
-It is a Zephyr application. Install the
-[Zephyr dependencies](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)
-first (Python 3.12 or later), then OpenOCD, which flashes the Nucleo:
+I have a MSP430 flasher tool port on Zephyr. It was built and tested on a Nucleo board,
+but could be used on any Zephyr-compatible board, since it is a bitbanging thing.
+
+For installation, follow the Zephyr getting started guide to get all the
+[Zephyr dependencies](https://docs.zephyrproject.org/latest/develop/getting_started/index.html).
+
+First Python 3.12 or later, then OpenOCD, which flashes the Nucleo:
 
 ```bash
 sudo apt install openocd
@@ -61,13 +67,11 @@ python3 -m venv ~/probe_ws/.venv
 source ~/probe_ws/.venv/bin/activate
 pip install west
 cd ~/probe_ws
-west init -m https://github.com/everedero/msp430_dump --mr flash-erase-write .
+west init -m https://github.com/everedero/msp430\_flash .
 west update
 west packages pip --install
 west sdk install --gnu-toolchains arm-zephyr-eabi
 ```
-
-The `flash-erase-write` branch is required: `main` can only read.
 
 ## Build
 
@@ -91,9 +95,9 @@ make          # builds fw.elf, fw.hex and fw.bin
 **Never power the board from two sources.** Take out the remote's batteries. On the tia2,
 disconnect the battery and unplug the charger. Wire with the probe unplugged from USB.
 
-For other probe boards, see the msp430_dump README.
+For other probe boards, see the msp430\_flash README.
 
-## Flash with msp430_dump
+## Flash with msp430\_flash
 
 Run these from `~/probe_ws`, with the venv active. The probe acts once, 12 s after each reset, so
 start the capture right after `west flash`. If you miss it, start the capture, then press the
@@ -102,7 +106,7 @@ probe's reset button.
 ### 1. Back up the original firmware
 
 ```bash
-west build -p -b nucleo_h745zi_q/stm32h745xx/m7 msp430_dump
+west build -p -b nucleo_h745zi_q/stm32h745xx/m7 msp430\_flash
 west flash -r openocd
 (stty 115200 raw -echo; timeout 60 cat) < /dev/ttyACM0 > capture.txt
 grep '^:' capture.txt | tr -d '\r' > backup.hex
@@ -126,7 +130,7 @@ grep '^:1010C0' backup.hex         # :1010C0003C8E... means 0x8E3C (low byte fir
 Use the absolute path of `fw.bin` and your own identifier:
 
 ```bash
-west build -p -b nucleo_h745zi_q/stm32h745xx/m7 msp430_dump -- \
+west build -p -b nucleo_h745zi_q/stm32h745xx/m7 msp430\_flash -- \
   -DCONFIG_SBW_FLASH_IMAGE=\"/abs/path/remote_fw/fw.bin\" -DCONFIG_SBW_EXPECT_TLV=0x8E3C
 west flash -r openocd
 (stty 115200 raw -echo; timeout 60 cat) < /dev/ttyACM0
@@ -140,7 +144,7 @@ failed write does not lock the chip.
 Otherwise the probe goes on trying to write each time it resets:
 
 ```bash
-west build -p -b nucleo_h745zi_q/stm32h745xx/m7 msp430_dump
+west build -p -b nucleo_h745zi_q/stm32h745xx/m7 msp430\_flash
 west flash -r openocd
 ```
 
